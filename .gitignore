@@ -1,0 +1,14 @@
+# environments
+.venv/
+__pycache__/
+*.pyc
+
+# local build inputs (bootstrap fetches these)
+.vendor/
+models/
+logs/
+
+# generated artifacts
+dist/
+*.egg-info/
+.pytest_cache/

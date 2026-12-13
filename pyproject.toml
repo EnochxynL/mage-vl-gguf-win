@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mage-vl-gguf-win"
+version = "0.1.0"
+description = "Mage-VL codec-native preprocessing on Windows, exported for llama.cpp"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "huggingface_hub>=0.20",
+    "transformers>=5.7",
+    "numpy",
+    "pillow",
+    "pyyaml>=6.0",
+    # patched ffmpeg + native reader, built from the fork.
+    # The extension links a locally built ffmpeg, so run scripts/bootstrap.ps1
+    # before the first install; see README.
+    "codec-video-prep @ git+https://github.com/EnochxynL/codec-video-prep@windows",
+]
+
+[project.scripts]
+magevl-prep = "mage_vl_gguf_win.cli:cmd_prep"
+magevl-export = "mage_vl_gguf_win.cli:cmd_export"
+magevl-verify = "mage_vl_gguf_win.cli:cmd_verify"
+magevl-model = "mage_vl_gguf_win.cli:cmd_model"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mage_vl_gguf_win"]
