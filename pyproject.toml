@@ -32,3 +32,9 @@ dev = ["pytest>=8"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mage_vl_gguf_win"]
+
+[tool.uv.sources]
+# The dependency above names the fork by URL, but it must be built where the
+# patched ffmpeg lives. scripts/bootstrap.ps1 clones it to .vendor/ and builds
+# ffmpeg there first, so resolution uses that checkout.
+codec-video-prep = { path = ".vendor/codec-video-prep", editable = true }

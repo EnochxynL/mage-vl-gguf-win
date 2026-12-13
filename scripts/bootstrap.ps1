@@ -1,9 +1,9 @@
 # Bootstrap a full working environment on Windows.
 #
-# The codec-video-prep extension links a locally built FFmpeg, and the fork's
-# setup.py expects build_ffmpeg_install/ to exist before it is installed. That is
-# why the dependency cannot simply be resolved by `uv sync`: this script builds
-# FFmpeg first, then installs the fork, then syncs the rest.
+# The codec-video-prep extension links a locally built FFmpeg and the fork's
+# setup.py expects build_ffmpeg_install/ to exist before it is installed, so the
+# fork is cloned and built first. pyproject.toml points [tool.uv.sources] at that
+# clone, which is why a plain `uv sync` works after this script.
 #
 # Usage:  powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
 
@@ -20,7 +20,7 @@ if (-not (Test-Path $Bash)) {
 
 Push-Location $Root
 try {
-    Write-Host "== 1/4 clone the fork"
+    Write-Host "== 1/3 clone the fork"
     New-Item -ItemType Directory -Force -Path $Vendor | Out-Null
     if (-not (Test-Path (Join-Path $Fork ".git"))) {
         git clone --branch windows $ForkUrl $Fork
@@ -30,20 +30,17 @@ try {
         git -C $Fork pull --ff-only
     }
 
-    Write-Host "== 2/4 build the patched ffmpeg (takes about 10 minutes)"
+    Write-Host "== 2/3 build the patched ffmpeg (about ten minutes)"
     $script = Join-Path $Fork "scripts/build_win_ffmpeg.sh"
     if (-not (Test-Path $script)) { $script = Join-Path $Fork "build_pixel_ffmpeg.sh" }
     & $Bash ($script -replace '\\', '/')
     if ($LASTEXITCODE -ne 0) { throw "ffmpeg build failed" }
 
-    Write-Host "== 3/4 create the environment"
+    Write-Host "== 3/3 create the environment and install"
     if (-not (Test-Path (Join-Path $Root ".venv"))) {
         uv venv
     }
-    Write-Host "== 4/4 install"
-    # the fork needs --no-build-isolation so it sees the current numpy headers
-    uv pip install --no-build-isolation -e $Fork
-    uv sync --no-install-package codec-video-prep
+    uv sync
 
     Write-Host ""
     Write-Host "ready. try:"
