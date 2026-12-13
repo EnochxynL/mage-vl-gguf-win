@@ -23,15 +23,38 @@ tokenizer files only.
 ## Bootstrap
 
 `codec-video-prep` compiles a native extension against a locally built FFmpeg, so
-the plain `uv sync` dependency order does not work the first time. Run:
+the fork has to be built before it is installed. This is the same ordering the
+upstream manylinux build uses (`build_pixel_ffmpeg.sh`, then the wheel); it is not
+Windows specific, end users of the published wheel never see it because the wheel
+is prebuilt.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
 ```
 
-It clones the fork into `.vendor/`, builds the patched FFmpeg (about ten minutes),
-installs the fork with `--no-build-isolation`, then syncs the rest of the
-environment.
+The script clones the fork into `.vendor/`, builds the patched FFmpeg (about ten
+minutes), then runs `uv sync`. `pyproject.toml` keeps the git URL on the
+dependency and points `[tool.uv.sources]` at that checkout, so resolution uses
+the tree where FFmpeg exists.
+
+One extra step runs after the install: `scripts/fix_runtime_dlls.py` copies the
+FFmpeg and mingw runtime DLLs next to the extension. An editable install leaves
+them in the build tree, and Windows only resolves them from the extension
+directory.
+
+## Verified
+
+Run on a 60 second clip, `target_canvas=32`, `thread_type=frame`:
+
+| Step | Result |
+|---|---|
+| `magevl-prep` | 36 canvases |
+| `magevl-export` | 36 position sidecars, 36 text-part files |
+| `magevl-verify` against an independent run | identical |
+| llama.cpp with those artifacts | coherent description of the clip |
+
+Model code was fetched on demand: 56 files, no weights, `MageVLProcessor` loaded
+from that directory with `trust_remote_code`.
 
 ## Use
 

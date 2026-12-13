@@ -41,6 +41,9 @@ try {
         uv venv
     }
     uv sync
+    # an editable install keeps the dlls in the build tree, put them next to the pyd
+    & (Join-Path $Root ".venv\Scripts\python.exe") (Join-Path $Root "scripts\fix_runtime_dlls.py")
+    if ($LASTEXITCODE -ne 0) { throw "runtime dll setup failed" }
 
     Write-Host ""
     Write-Host "ready. try:"

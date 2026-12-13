@@ -12,3 +12,6 @@ logs/
 dist/
 *.egg-info/
 .pytest_cache/
+
+# bootstrap logs
+logs_ffmpeg_build.log

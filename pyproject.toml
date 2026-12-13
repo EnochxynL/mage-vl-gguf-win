@@ -33,8 +33,14 @@ dev = ["pytest>=8"]
 [tool.hatch.build.targets.wheel]
 packages = ["src/mage_vl_gguf_win"]
 
+[tool.hatch.metadata]
+# the codec-video-prep dependency is a direct reference (git URL)
+allow-direct-references = true
+
 [tool.uv.sources]
 # The dependency above names the fork by URL, but it must be built where the
 # patched ffmpeg lives. scripts/bootstrap.ps1 clones it to .vendor/ and builds
 # ffmpeg there first, so resolution uses that checkout.
+# Editable so the build runs against that checkout; scripts/fix_runtime_dlls.py
+# then copies the runtime dlls next to the extension (see bootstrap).
 codec-video-prep = { path = ".vendor/codec-video-prep", editable = true }
