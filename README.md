@@ -95,6 +95,17 @@ llama-mtmd-positions.exe -m Mage-VL-Q4_K_M.gguf --mmproj mmproj-Mage-VL-BF16.ggu
 
 (adjust the list syntax to your shell)
 
+## Known upstream issue
+
+`microsoft/Mage-VL` derives the number of images from the count of `<|vision_start|>`
+markers. Codec prompts emit one such marker per timestamp run, so a 36-canvas prompt
+carries 229 markers and `generate(num_beams=2)` fails with `split_with_sizes` in
+`_expand_inputs_for_generation`.
+
+This package is not affected: it only uses the processor, never the model, and never
+calls `generate`. If you run the official model next to it, keep the decoder greedy or
+patch the modelling code.
+
 ## Licensing
 
 This package is MIT. It downloads `microsoft/Mage-VL` (Apache-2.0 model,
