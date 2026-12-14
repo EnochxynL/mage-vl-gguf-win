@@ -97,6 +97,8 @@ llama-mtmd-positions.exe -m Mage-VL-Q4_K_M.gguf --mmproj mmproj-Mage-VL-BF16.ggu
 
 ## Known upstream issue
 
+Tracked as [microsoft/Mage#38](https://github.com/microsoft/Mage/issues/38).
+
 `microsoft/Mage-VL` derives the number of images from the count of `<|vision_start|>`
 markers. Codec prompts emit one such marker per timestamp run, so a 36-canvas prompt
 carries 229 markers and `generate(num_beams=2)` fails with `split_with_sizes` in
